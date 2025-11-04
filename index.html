@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🦷 Dental Defense 🦷</title>
+    <!-- Audio Library Removed -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            background: linear-gradient(to bottom, #fbcfe8, #f9a8d4, #f472b6);
+            height: 100vh;
+        }
+
+        #startScreen, #winScreen, #loseScreen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1000;
+        }
+
+        .screen-content {
+            background: white;
+            padding: 3rem;
+            border-radius: 2rem;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        h1 {
+            font-size: 3rem;
+            color: #db2777;
+            margin-bottom: 1rem;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .info-box {
+            background: #fce7f3;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        .info-box h3 {
+            margin-bottom: 0.5rem;
+        }
+
+        .btn {
+            background: #db2777;
+            color: white;
+            border: none;
+            padding: 1rem 3rem;
+            font-size: 1.5rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: #be185d;
+            transform: scale(1.05);
+        }
+
+        #gameArea {
+            display: none;
+            position: relative;
+            height: 100vh;
+            background: linear-gradient(to bottom, #fbcfe8, #f9a8d4, #f87171);
+        }
+
+        #teeth {
+            display: flex;
+            justify-content: space-around;
+            position: absolute;
+            top: 0;
+            width: 100%;
+            z-index: 1;
+        }
+
+        .tooth {
+            width: 50px;
+            height: 80px;
+            background: white;
+            border: 2px solid #d1d5db;
+            border-radius: 0 0 50% 50%;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        #ui {
+            position: relative;
+            z-index: 10;
+            padding: 1rem;
+            padding-top: 6rem;
+        }
+
+        #stats {
+            background: rgba(255,255,255,0.95);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            flex-wrap: wrap; /* Added for responsiveness */
+            gap: 1rem; /* Added for spacing */
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        #defenders {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .defender-btn {
+            background: white;
+            border: 2px solid #f9a8d4;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 2rem;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .defender-btn:hover:not(:disabled) {
+            transform: scale(1.1);
+            background: #fce7f3;
+        }
+
+        .defender-btn.selected {
+            background: #86efac;
+            transform: scale(1.15);
+            border-color: #22c55e;
+        }
+
+        .defender-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .defender-cost {
+            font-size: 0.7rem;
+            font-weight: bold;
+            display: block;
+        }
+
+        .tooltip {
+            display: none;
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1f2937;
+            color: white;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            margin-bottom: 0.5rem;
+            z-index: 100;
+        }
+
+        .defender-btn:hover .tooltip {
+            display: block;
+        }
+
+        #gridContainer {
+            position: relative;
+            background: rgba(251, 207, 232, 0.7);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            height: 55vh;
+        }
+
+        #grid {
+            display: grid;
+            grid-template-rows: repeat(5, 1fr);
+            gap: 0.5rem;
+            height: 100%;
+        }
+
+        .grid-row {
+            display: grid;
+            grid-template-columns: repeat(9, 1fr);
+            gap: 0.5rem;
+        }
+
+        .cell {
+            background: rgba(255,255,255,0.5);
+            border: 2px solid #f9a8d4;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .cell:hover {
+            background: #d4f8e8;
+            border-color: #22c55e;
+        }
+
+        .water-drop {
+            position: absolute;
+            font-size: 3rem;
+            cursor: pointer;
+            z-index: 20;
+            transition: transform 0.2s;
+            user-select: none;
+            transform: translate(-50%, -50%);
+        }
+
+        .water-drop:hover {
+            transform: translate(-50%, -50%) scale(1.3);
+        }
+
+        .enemy {
+            position: absolute;
+            font-size: 2.5rem;
+            z-index: 15;
+            user-select: none;
+        }
+
+        .health-bar {
+            width: 48px;
+            height: 8px;
+            background: #d1d5db;
+            border-radius: 4px;
+            margin-top: 4px;
+            overflow: hidden;
+            position: relative;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .health-fill {
+            height: 100%;
+            background: #22c55e;
+            transition: width 0.2s;
+        }
+
+        .projectile {
+            position: absolute;
+            font-size: 1.5rem;
+            z-index: 15;
+            user-select: none;
+        }
+
+        .frozen {
+            filter: brightness(0.5) sepia(1) hue-rotate(180deg);
+        }
+
+        #factBanner {
+            position: fixed;
+            top: 6rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2563eb;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+            max-width: 80%;
+            z-index: 50;
+            display: none;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-10px); }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Start Screen -->
+    <div id="startScreen">
+        <div class="screen-content">
+            <h1>🦷 Dental Defense 🦷</h1>
+            <p style="font-size: 1.2rem; margin-bottom: 1.5rem;">Protect the teeth from cavities and learn about dental health!</p>
+            
+            <!-- Educational Game Box -->
+            <div style="background: #dbeafe; padding: 1.5rem; border-radius: 0.5rem; margin-bottom: 1.5rem;">
+                <h3 style="margin-bottom: 0.5rem;">📚 Learn As You Play! 📚</h3>
+                <p style="font-size: 0.9rem;">This game is packed with real dental facts for kids and future dental professionals! Pay attention to the tips that pop up when you place defenders and defeat enemies.</p>
+            </div>
+
+            <!-- Defender/Enemy Info -->
+            <div class="info-grid">
+                <div class="info-box">
+                    <h3>🛡️ Defenders (Your Tools):</h3>
+                    <div style="font-size: 0.8rem;">
+                        🪥 Toothbrush - Steady damage<br>
+                        🧴 Fluoride - Slows enemies<br>
+                        🧵 Floss - Rapid fire<br>
+                        💧 Mouthwash - Splash + armor<br>
+                        🥛 Calcium - Freezes enemies<br>
+                        📸 X-Ray - Pierces all in row
+                    </div>
+                </div>
+                <div class="info-box">
+                    <h3>🦠 Enemies (The Problems):</h3>
+                    <div style="font-size: 0.8rem;">
+                        🦠 Bacteria - Fast & weak<br>
+                        🟤 Plaque - Tanky<br>
+                        🟫 Tartar - Very tanky<br>
+                        🍬 Sugar - Super fast<br>
+                        🧪 Acid - Medium threat<br>
+                        🔴 Gingivitis - Boss
+                    </div>
+                </div>
+            </div>
+
+            <p style="margin: 1rem 0; font-size: 0.9rem;"><strong>How to Play:</strong> Click water drops (💧) to collect water. Use water to place defenders. Survive the wave of 25 cavities!</p>
+            
+            <!-- Button reverted to original state -->
+            <button class="btn" id="startButton" onclick="startGame()">Start Learning!</button>
+        </div>
+    </div>
+
+    <!-- Win Screen -->
+    <div id="winScreen" class="hidden">
+        <div class="screen-content">
+            <h1 style="color: #22c55e;">🎉 Perfect Dental Health! 🎉</h1>
+            <p style="font-size: 2rem; margin: 1rem 0;">You protected the mouth!</p>
+            <p style="font-size: 1.5rem; margin: 1rem 0;">Final Score: <span id="winScore" style="color: #22c55e; font-weight: bold;">0</span></p>
+            <!-- NEW WIN TIP -->
+            <div style="background: #dbeafe; padding: 1rem; border-radius: 0.5rem; margin: 1.5rem 0;">
+                <p><strong>Great Job, Doctor!</strong> You've shown excellent preventative strategy. Remember: Brushing, flossing, and regular dental visits are the best way to keep this win in real life!</p>
+            </div>
+            <button class="btn" style="background: #22c55e;" onclick="startGame()">Play Again</button>
+        </div>
+    </div>
+
+    <!-- Lose Screen -->
+    <div id="loseScreen" class="hidden">
+        <div class="screen-content">
+            <h1 style="color: #dc2626;">😬 Cavity Attack! 😬</h1>
+            <p style="font-size: 2rem; margin: 1rem 0;">The cavities won this time...</p>
+            <p style="font-size: 1.5rem; margin: 1rem 0;">Final Score: <span id="loseScore" style="color: #dc2626; font-weight: bold;">0</span></p>
+            <!-- NEW LOSE TIP -->
+            <div style="background: #dbeafe; padding: 1rem; border-radius: 0.5rem; margin: 1.5rem 0;">
+                <p><strong>Don't give up!</strong> The cavities got through this time. Remember: Cavities are caused by bacteria feeding on sugar. Limiting sugary snacks and brushing after meals helps stop them!</p>
+            </div>
+            <button class="btn" style="background: #dc2626;" onclick="startGame()">Try Again</button>
+        </div>
+    </div>
+
+    <!-- Game Area -->
+    <div id="gameArea">
+        <div id="teeth">
+            <div class="tooth"></div>
+            <div class="tooth"></div>
+            <div class="tooth"></div>
+            <div class="tooth"></div>
+            <div class="tooth"></div>
+            <div class="tooth"></div>
+            <div class="tooth"></div>
+            <div class="tooth"></div>
+            <div class="tooth"></div>
+            <div class="tooth"></div>
+        </div>
+
+        <div id="factBanner"></div>
+
+        <div id="ui">
+            <!-- Stats Bar -->
+            <div id="stats">
+                <div class="stat">💧 <span id="waterCount">100</span></div>
+                <div class="stat">❤️ <span id="healthCount">100</span></div>
+                <div class="stat">Score: <span id="scoreCount">0</span></div>
+                <!-- Kills Counter -->
+                <div class="stat">🦠 Kills: <span id="killCount">0</span></div>
+            </div>
+
+            <div id="defenders"></div>
+
+            <div id="gridContainer">
+                <div id="grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Audio Ready Check Removed ---
+
+        // --- MUSIC VARIABLES Removed ---
+
+        // --- MUSIC FUNCTIONS Removed ---
+ 
+        // --- GAME CONSTANTS ---
+        const DEFENDERS = {
+            toothbrush: { cost: 50, damage: 25, rate: 1000, emoji: '🪥', name: 'Toothbrush', description: 'Steady damage', fact: 'Brush twice daily for 2 minutes to remove plaque!', ability: 'normal', effect: null },
+            toothpaste: { cost: 100, damage: 40, rate: 1500, emoji: '🧴', name: 'Fluoride', description: 'Slows enemies 30%', fact: 'Fluoride helps prevent cavities by strengthening tooth enamel!', ability: 'slow', effect: 'slow' },
+            floss: { cost: 75, damage: 18, rate: 400, emoji: '🧵', name: 'Floss', description: 'Rapid fire', fact: 'Floss daily to remove plaque from areas your brush cannot reach!', ability: 'rapid', effect: null },
+            mouthwash: { cost: 150, damage: 30, rate: 2000, emoji: '💧', name: 'Mouthwash', description: 'Splash 3 rows', fact: 'Mouthwash kills bacteria but does not replace brushing!', ability: 'splash', effect: 'armor_break' },
+            calcium: { cost: 125, damage: 0, rate: 3000, emoji: '🥛', name: 'Calcium', description: 'Freezes 2 sec', fact: 'Calcium strengthens teeth and bones!', ability: 'freeze', effect: 'freeze' },
+            xray: { cost: 200, damage: 60, rate: 3000, emoji: '📸', name: 'X-Ray', description: 'Pierces all in row', fact: 'X-rays help dentists see through teeth to find cavities hiding between them!', ability: 'pierce', effect: null }
+        };
+
+        const ENEMY_TYPES = {
+            bacteria: { emoji: '🦠', health: 100, speed: 0.35, score: 10, fact: 'Bacteria feed on sugar and produce acid that erodes tooth enamel.' },
+            plaque: { emoji: '🟤', health: 180, speed: 0.25, score: 20, fact: 'Plaque is a sticky film of bacteria. If not removed, it hardens into tartar.' },
+            tartar: { emoji: '🟫', health: 280, speed: 0.18, score: 30, fact: 'Tartar is hardened plaque that can only be removed by a dentist.' }, 
+            sugar: { emoji: '🍬', health: 70, speed: 0.55, score: 15, fact: 'Sugary foods are the main fuel for cavity-causing bacteria.' },
+            acid: { emoji: '🧪', health: 120, speed: 0.4, score: 25, fact: 'Acids from bacteria dissolve tooth enamel, creating cavities.' },
+            gingivitis: { emoji: '🔴', health: 200, speed: 0.22, score: 35, fact: 'Gingivitis is gum inflammation. Flossing helps prevent it!' }
+        };
+
+        const DENTAL_FACTS = [
+            'Tooth enamel is the hardest substance in the human body!',
+            'Your mouth produces about 25,000 quarts of saliva in a lifetime.',
+            'Saliva helps neutralize acids and protect teeth from decay.',
+            'Replace your toothbrush every 3-4 months or after illness.',
+            'Drinking water helps wash away food particles and bacteria.',
+            'Gingivitis is the earliest stage of gum disease and is reversible.',
+            'Dental sealants can be applied to molars to prevent cavities.',
+            'Humans have two sets of teeth in their lifetime: 20 primary (baby) teeth and 32 permanent teeth.',
+            'The average person spends 38.5 total days brushing their teeth over their lifetime.',
+            'Cheese is good for your teeth! It generates saliva and helps neutralize acid.'
+        ];
+
+        let gameState = {
+            water: 100,
+            health: 100,
+            score: 0,
+            cavitiesSpawned: 0,
+            cavitiesKilled: 0,
+            selectedDefender: null,
+            defenders: [],
+            enemies: [],
+            waterDrops: [],
+            projectiles: [],
+            showingFact: false
+        };
+
+        let intervals = {
+            gameLoop: null,
+            waterSpawn: null,
+            enemySpawn: null,
+            shooting: null,
+            factTimer: null
+        };
+
+        function startGame() {
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('winScreen').classList.add('hidden');
+            document.getElementById('loseScreen').classList.add('hidden');
+            document.getElementById('gameArea').style.display = 'block';
+
+            // Clear old elements
+            document.querySelectorAll('.water-drop, .enemy, .projectile').forEach(el => el.remove());
+
+            gameState = {
+                water: 100,
+                health: 100,
+                score: 0,
+                cavitiesSpawned: 0,
+                cavitiesKilled: 0,
+                selectedDefender: null,
+                defenders: [],
+                enemies: [],
+                waterDrops: [],
+                projectiles: [],
+                showingFact: false
+            };
+
+            initializeGame();
+            showRandomFact();
+
+            // Music start call removed
+        }
+
+        function initializeGame() {
+            createDefenderButtons();
+            createGrid();
+            updateUI();
+            startGameLoops();
+        }
+
+        function createDefenderButtons() {
+            const container = document.getElementById('defenders');
+            container.innerHTML = '';
+            
+            Object.entries(DEFENDERS).forEach(([key, def]) => {
+                const btn = document.createElement('button');
+                btn.className = 'defender-btn';
+                btn.id = `defender-${key}`;
+                btn.innerHTML = `
+                    ${def.emoji}
+                    <span class="defender-cost">${def.cost}💧</span>
+                    <div class="tooltip">
+                        <strong>${def.name}</strong><br>
+                        ${def.description}<br>
+                        <span style="color: #fbbf24;">DMG: ${def.damage} | Rate: ${def.rate}ms</span>
+                    </div>
+                `;
+                btn.onclick = () => selectDefender(key);
+                container.appendChild(btn);
+            });
+        }
+
+        function createGrid() {
+            const grid = document.getElementById('grid');
+            grid.innerHTML = '';
+            
+            for (let row = 0; row < 5; row++) {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'grid-row';
+                
+                for (let col = 0; col < 9; col++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.row = row;
+                    cell.dataset.col = col;
+                    cell.onclick = () => placeDefender(row, col);
+                    rowDiv.appendChild(cell);
+                }
+                
+                grid.appendChild(rowDiv);
+            }
+        }
+
+        function selectDefender(type) {
+            gameState.selectedDefender = type;
+            updateDefenderButtons();
+        }
+
+        function updateDefenderButtons() {
+            Object.keys(DEFENDERS).forEach(key => {
+                const btn = document.getElementById(`defender-${key}`);
+                if (!btn) return;
+                const def = DEFENDERS[key];
+                btn.disabled = gameState.water < def.cost;
+                btn.classList.toggle('selected', gameState.selectedDefender === key);
+            });
+        }
+
+        function placeDefender(row, col) {
+            if (!gameState.selectedDefender) return;
+            
+            const def = DEFENDERS[gameState.selectedDefender];
+            if (gameState.water < def.cost) return;
+
+            const occupied = gameState.defenders.find(d => d.row === row && d.col === col);
+            if (occupied) return;
+
+            gameState.defenders.push({
+                type: gameState.selectedDefender,
+                row,
+                col,
+                lastShot: 0
+            });
+
+            gameState.water -= def.cost;
+            
+            if (!gameState.showingFact) {
+                showFact(def.fact);
+            }
+
+            const cell = document.querySelector(`[data-row="${row}"][data-col="${col}"]`);
+            if (cell) {
+                cell.innerHTML = def.emoji;
+            }
+
+            gameState.selectedDefender = null;
+            updateUI();
+        }
+
+        function startGameLoops() {
+            clearAllIntervals();
+
+            intervals.waterSpawn = setInterval(spawnWater, 2500);
+            intervals.enemySpawn = setInterval(spawnEnemy, 2000);
+            intervals.gameLoop = setInterval(gameLoop, 50);
+            intervals.shooting = setInterval(shootProjectiles, 100);
+            intervals.factTimer = setInterval(showRandomFact, 30000); // Show a random fact every 30s
+        }
+
+        function clearAllIntervals() {
+            Object.values(intervals).forEach(interval => {
+                if (interval) clearInterval(interval);
+            });
+        }
+
+        function spawnWater() {
+            const x = 20 + Math.random() * 60;
+            const drop = {
+                id: Date.now() + Math.random(),
+                x,
+                y: 0
+            };
+            gameState.waterDrops.push(drop);
+            createWaterDropElement(drop);
+        }
+
+        function createWaterDropElement(drop) {
+            const el = document.createElement('div');
+            el.className = 'water-drop';
+            el.id = `water-${drop.id}`;
+            el.innerHTML = '💧';
+            el.style.left = `${drop.x}%`;
+            el.style.top = `${drop.y}%`;
+            el.onclick = () => collectWater(drop.id);
+            document.getElementById('gridContainer').appendChild(el);
+        }
+
+        function collectWater(id) {
+            const index = gameState.waterDrops.findIndex(d => d.id === id);
+            if (index !== -1) {
+                gameState.waterDrops.splice(index, 1);
+                gameState.water += 25;
+                const el = document.getElementById(`water-${id}`);
+                if (el) el.remove();
+                updateUI();
+            }
+        }
+
+        function getRandomEnemyType() {
+            const random = Math.random() * 100;
+            
+            if (gameState.cavitiesSpawned < 8) {
+                if (random < 60) return 'bacteria';
+                if (random < 85) return 'sugar';
+                return 'plaque';
+            } else if (gameState.cavitiesSpawned < 16) {
+                if (random < 30) return 'bacteria';
+                if (random < 50) return 'sugar';
+                if (random < 70) return 'plaque';
+                if (random < 85) return 'acid';
+                return 'tartar';
+            } else {
+                if (random < 20) return 'bacteria';
+                if (random < 35) return 'sugar';
+                if (random < 50) return 'plaque';
+                if (random < 65) return 'acid';
+                if (random < 80) return 'tartar';
+                return 'gingivitis';
+            }
+        }
+
+        function spawnEnemy() {
+            if (gameState.cavitiesSpawned >= 25) { // Stop spawning after 25
+                clearInterval(intervals.enemySpawn);
+                intervals.enemySpawn = null; // Clear the interval ID
+                return;
+            }
+
+            const enemyType = getRandomEnemyType();
+            const enemyData = ENEMY_TYPES[enemyType];
+            const enemy = {
+                id: Date.now() + Math.random(),
+                type: enemyType,
+                row: Math.floor(Math.random() * 5),
+                x: 95,
+                health: enemyData.health,
+                maxHealth: enemyData.health,
+                speed: enemyData.speed,
+                emoji: enemyData.emoji,
+                score: enemyData.score,
+                frozen: false,
+                frozenUntil: 0,
+                slowedBy: 0
+            };
+
+            gameState.enemies.push(enemy);
+            gameState.cavitiesSpawned++;
+            createEnemyElement(enemy);
+            updateUI();
+        }
+
+        function createEnemyElement(enemy) {
+            const el = document.createElement('div');
+            el.className = 'enemy';
+            el.id = `enemy-${enemy.id}`;
+            
+            const container = document.getElementById('gridContainer');
+            const gridRect = container.getBoundingClientRect();
+            const cellHeight = gridRect.height / 5;
+            
+            const topPixels = (enemy.row * cellHeight) + (cellHeight / 2);
+            const topPercent = (topPixels / gridRect.height) * 100;
+            
+            el.innerHTML = `
+                <div style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);">
+                    ${enemy.emoji}
+                    <div class="health-bar">
+                        <div class="health-fill" style="width: 100%"></div>
+                    </div>
+                </div>
+            `;
+            el.style.left = `${enemy.x}%`;
+            el.style.top = `${topPercent}%`;
+            container.appendChild(el);
+        }
+
+        function shootProjectiles() {
+            const now = Date.now();
+            
+            gameState.defenders.forEach(def => {
+                const defData = DEFENDERS[def.type];
+                if (now - def.lastShot < defData.rate) return;
+
+                const hasTarget = gameState.enemies.some(e => 
+                    e.row === def.row && e.x > (def.col / 9) * 100
+                );
+
+                if (hasTarget) {
+                    const projectile = {
+                        id: now + Math.random(),
+                        x: ((def.col + 1) / 9) * 100,
+                        row: def.row,
+                        damage: defData.damage,
+                        ability: defData.ability,
+                        effect: defData.effect
+                    };
+                    gameState.projectiles.push(projectile);
+                    createProjectileElement(projectile);
+                    def.lastShot = now;
+                }
+            });
+        }
+
+        function createProjectileElement(proj) {
+            const el = document.createElement('div');
+            el.className = 'projectile';
+            el.id = `proj-${proj.id}`;
+            
+            const container = document.getElementById('gridContainer');
+            const gridRect = container.getBoundingClientRect();
+            const cellHeight = gridRect.height / 5;
+            
+            const topPixels = (proj.row * cellHeight) + (cellHeight / 2);
+            const topPercent = (topPixels / gridRect.height) * 100;
+            
+            el.innerHTML = `<div style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);">${proj.ability === 'splash' ? '💦' : proj.ability === 'pierce' ? '⚡' : '✨'}</div>`;
+            el.style.left = `${proj.x}%`;
+            el.style.top = `${topPercent}%`;
+            container.appendChild(el);
+        }
+
+        function gameLoop() {
+            const now = Date.now();
+
+            // Move water drops
+            gameState.waterDrops = gameState.waterDrops.filter(drop => {
+                drop.y += 1;
+                const el = document.getElementById(`water-${drop.id}`);
+                if (el) {
+                    el.style.top = `${drop.y}%`;
+                }
+                if (drop.y > 62) {
+                    if (el) el.remove();
+                    return false;
+                }
+                return true;
+            });
+
+            // Move enemies
+            gameState.enemies.forEach(enemy => {
+                if (enemy.frozen && now < enemy.frozenUntil) {
+                    return;
+                }
+                enemy.frozen = false;
+
+                const speedMult = Math.max(0.3, 1 - enemy.slowedBy * 0.3);
+                enemy.x -= enemy.speed * speedMult;
+                enemy.slowedBy = Math.max(0, enemy.slowedBy - 0.01);
+
+                const el = document.getElementById(`enemy-${enemy.id}`);
+                if (el) {
+                    el.style.left = `${enemy.x}%`;
+                    el.classList.toggle('frozen', enemy.frozen);
+                }
+
+                if (enemy.x <= 10) {
+                    gameState.health -= 15;
+                    if (el) el.remove();
+                    enemy.health = 0; // Mark for removal
+                    updateUI();
+                    checkGameOver();
+                }
+            });
+
+            // Remove enemies that reached the end
+            gameState.enemies = gameState.enemies.filter(e => e.health > 0 && e.x > 10);
+
+            // Move projectiles and check collisions
+            gameState.projectiles = gameState.projectiles.filter(proj => {
+                proj.x += proj.ability === 'pierce' ? 3 : 1.2;
+                const el = document.getElementById(`proj-${proj.id}`);
+                if (el) {
+                    el.style.left = `${proj.x}%`;
+                }
+
+                if (proj.x > 100) {
+                    if (el) el.remove();
+                    return false;
+                }
+
+                // Check collisions
+                let hit = false;
+                gameState.enemies.forEach(enemy => {
+                    if (enemy.health <= 0) return;
+                    
+                    const rowMatch = proj.ability === 'splash'
+                        ? Math.abs(enemy.row - proj.row) <= 1
+                        : enemy.row === proj.row;
+
+                    if (rowMatch && Math.abs(enemy.x - proj.x) < 6) {
+                        if (proj.ability !== 'pierce') hit = true;
+
+                        if (proj.effect === 'slow') {
+                            enemy.slowedBy = Math.min(1, enemy.slowedBy + 0.3);
+                        }
+                        if (proj.effect === 'freeze') {
+                            enemy.frozen = true;
+                            enemy.frozenUntil = now + 2000;
+                            if (!gameState.showingFact) {
+                                showFact(DEFENDERS.calcium.fact);
+                            }
+                        }
+
+                        let damage = proj.damage;
+                        if (proj.effect === 'armor_break') {
+                            damage = Math.floor(damage * 1.5);
+                        }
+
+                        enemy.health -= damage;
+
+                        const enemyEl = document.getElementById(`enemy-${enemy.id}`);
+                        if (enemyEl) {
+                            const healthBar = enemyEl.querySelector('.health-fill');
+                            if (healthBar) {
+                                healthBar.style.width = `${Math.max(0, (enemy.health / enemy.maxHealth) * 100)}%`;
+                            }
+                        }
+
+                        if (enemy.health <= 0) {
+                            gameState.score += enemy.score;
+                            gameState.cavitiesKilled++;
+                            if (enemyEl) enemyEl.remove();
+                            
+                            if (!gameState.showingFact && gameState.cavitiesKilled % 5 === 0) {
+                                showFact(ENEMY_TYPES[enemy.type].fact);
+                            }
+                            updateUI();
+                        }
+                    }
+                });
+
+                if (hit) {
+                    if (el) el.remove();
+                    return false;
+                }
+
+                return true;
+            });
+
+            // Clean up dead enemies
+            gameState.enemies = gameState.enemies.filter(e => {
+                if (e.health <= 0) {
+                    const el = document.getElementById(`enemy-${e.id}`);
+                    if (el) el.remove();
+                    return false;
+                }
+                return true;
+            });
+
+            // Music check removed
+
+            checkWin(); 
+        }
+
+        function showFact(fact) {
+            if (gameState.showingFact) return;
+            gameState.showingFact = true;
+            const banner = document.getElementById('factBanner');
+            banner.innerHTML = `📖 ${fact}`;
+            banner.style.display = 'block';
+            
+            if (intervals.factTimer) clearTimeout(intervals.factTimer);
+            
+            intervals.factTimer = setTimeout(() => {
+                banner.style.display = 'none';
+                gameState.showingFact = false;
+            }, 10000); 
+        }
+
+        function showRandomFact() {
+            if (gameState.showingFact) return;
+            const fact = DENTAL_FACTS[Math.floor(Math.random() * DENTAL_FACTS.length)];
+            showFact(fact);
+        }
+
+        function updateUI() {
+            document.getElementById('waterCount').textContent = gameState.water;
+            document.getElementById('healthCount').textContent = Math.max(0, gameState.health);
+            document.getElementById('scoreCount').textContent = gameState.score;
+            document.getElementById('killCount').textContent = gameState.cavitiesKilled;
+            updateDefenderButtons();
+        }
+
+        function checkWin() {
+            if (gameState.cavitiesSpawned >= 25 && gameState.enemies.length === 0 && intervals.enemySpawn === null) {
+                clearAllIntervals();
+                // stopAllMusic call removed
+                document.getElementById('winScore').textContent = gameState.score;
+                document.getElementById('gameArea').style.display = 'none';
+                document.getElementById('winScreen').classList.remove('hidden');
+            }
+        }
+
+
+
+        function checkGameOver() {
+            if (gameState.health <= 0) {
+                clearAllIntervals();
+                // stopAllMusic call removed
+                document.getElementById('loseScore').textContent = gameState.score;
+                document.getElementById('gameArea').style.display = 'none';
+                document.getElementById('loseScreen').classList.remove('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
